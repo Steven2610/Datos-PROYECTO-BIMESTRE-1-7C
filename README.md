@@ -2,7 +2,7 @@
 ## Seguridad vial en Chicago – Grafo de conocimiento
 
 Práctica bimestral · **Explotación de datos en ecosistemas heterogéneos** · UTPL
-Entrega actual: **1B – Obtención de datos y diseño del modelo de conocimiento**
+Entrega actual: **1C – Construcción e implementación del grafo de conocimiento** (en curso)
 
 > Integrantes: Santiago Matute, Steven Vega, Andres Cuenca
 > Docente: Ángel Eduardo Encalada
@@ -13,41 +13,43 @@ Entrega actual: **1B – Obtención de datos y diseño del modelo de conocimient
 
 Proyecto de ciudades inteligentes que analiza los **accidentes de tránsito de Chicago** y las **personas involucradas**
 para responder dónde, cuándo y cómo ocurren los siniestros y quiénes resultan lesionados.
-Los datos provienen del Portal de Datos Abiertos de la Ciudad de Chicago y se modelan con un MER y un esquema RDF que
-reutiliza vocabularios abiertos (DBpedia Ontology, FOAF, Dublin Core, SKOS y GeoSPARQL).
+Los datos provienen del Portal de Datos Abiertos de la Ciudad de Chicago, se modelan con un MER y un esquema RDF que
+reutiliza vocabularios abiertos (DBpedia Ontology, FOAF, Dublin Core, SKOS y GeoSPARQL), se transforman a tripletas
+RDF y se implementan como grafo de conocimiento en **GraphDB**.
 
 ## 2. Estructura del repositorio
 
 ```
 Datos-PROYECTO-BIMESTRE-1-7C/
-├── README.md                              ← guía del repositorio (este archivo)
-├── datos/
+├── README.md                                ← guía del repositorio (este archivo)
+├── Archivos de datos obtenidos/
 │   ├── originales/
-│   │   ├── README.md                      ← enlaces de descarga y carpeta de Drive con los CSV completos
-│   │   ├── crashes_original_muestra.csv   ← 200 filas, 49 columnas originales
-│   │   └── people_original_muestra.csv    ← 200 filas, 29 columnas originales
+│   │   ├── README.md                        ← enlaces de descarga y carpeta de Drive con los CSV completos
+│   │   ├── crashes_original_muestra.csv     ← 200 filas, 49 columnas originales
+│   │   └── people_original_muestra.csv      ← 200 filas, 29 columnas originales
 │   ├── procesados/
-│   │   ├── crashes_limpio.zip             ← 318 383 accidentes (salida del ETL)
-│   │   ├── people_limpio.zip              ← 599 999 personas   (salida del ETL)
-│   │   ├── crashes_people_unido.zip       ← persona + datos de su accidente (599 999 filas)
-│   │   └── calidad_etl.csv                ← métricas de calidad: nulos, duplicados y filas por etapa
+│   │   ├── crashes_limpio.zip               ← 318 383 accidentes (salida del ETL)
+│   │   ├── people_limpio.zip                ← 599 999 personas   (salida del ETL)
+│   │   ├── crashes_people_unido.zip         ← persona + datos de su accidente (599 999 filas) → entrada de 1C
+│   │   └── calidad_etl.csv                  ← métricas de calidad: nulos, duplicados y filas por etapa
 │   └── muestras/
-│       ├── crashes_muestra.csv            ← 1 000 filas del CSV limpio (se ve directo en GitHub)
-│       └── people_muestra.csv             ← 1 000 filas del CSV limpio
-├── modelos/
-│   └── mer_chicago.png                    ← diagrama del modelo entidad-relación
-├── rdf/
-│   ├── esquema_vialchicago.ttl            ← ESQUEMA SEMÁNTICO (clases y propiedades)
-│   ├── catalogos.ttl                      ← valores SKOS de los catálogos (impacto, tipo de usuario, lesión)
-│   ├── ejemplo_instancias.ttl             ← 1 accidente + 2 personas, solo ilustrativo
-│   └── esquema_rdf.png                    ← diagrama del esquema RDF
-└── scripts/
-    ├── etl_chicago.R                      ← limpieza, filtrado y muestreo (genera datos/procesados)
-    └── generar_catalogos.py               ← genera rdf/catalogos.ttl y rdf/ejemplo_instancias.ttl
+│       ├── crashes_muestra.csv              ← 1 000 filas del CSV limpio (se ve directo en GitHub)
+│       └── people_muestra.csv               ← 1 000 filas del CSV limpio
+├── Modelos/
+│   ├── mer_chicago.png                      ← diagrama del modelo entidad-relación
+│   └── esquema_rdf.png                      ← diagrama del esquema RDF
+├── Archivo Turtle/
+│   ├── esquema_vialchicago.ttl              ← ESQUEMA SEMÁNTICO (clases y propiedades)
+│   ├── catalogos.ttl                        ← valores SKOS de los catálogos (impacto, tipo de usuario, lesión)
+│   └── ejemplo_instancias.ttl               ← 1 accidente + 2 personas, solo ilustrativo (1B)
+└── Scripts/
+    ├── etl_chicago.R                        ← limpieza, filtrado y muestreo (1B)
+    └── generar_catalogos.py                 ← genera catalogos.ttl y ejemplo_instancias.ttl (1B)
 ```
 
-> Los CSV limpios van comprimidos en `.zip` porque GitHub no acepta archivos de más de 100 MB
-> (`people_limpio.csv` pesa 105 MB y la unión 153 MB). Los CSV originales completos (~700 MB y ~830 MB) están en
+> Los archivos grandes van comprimidos en `.zip` porque GitHub no acepta archivos de más de 100 MB
+> (`people_limpio.csv` pesa 105 MB y la unión 153 MB). Los CSV originales completos
+> (~700 MB y ~830 MB) están en
 > [Google Drive](https://drive.google.com/drive/folders/1FU8YSVvBafAudHL5fMt_gFuzPCuM_T7V?usp=sharing).
 
 ## 3. Fuentes de datos
@@ -62,19 +64,18 @@ Obtención: descarga directa desde el portal (*Export → CSV*) el 12/11/2026.
 
 ## 4. Cómo reproducir
 
-1. Descargar los dos CSV completos (ver [`datos/originales/README.md`](datos/originales/README.md)).
-2. Ejecutar el ETL en R:
+1. Descargar los dos CSV completos (ver [`Archivos de datos obtenidos/originales/README.md`](Archivos%20de%20datos%20obtenidos/originales/README.md)).
+2. Ejecutar el ETL en R (1B):
    ```r
    install.packages(c("data.table", "lubridate"))
-   source("scripts/etl_chicago.R")   # ajustar RUTA_CRASHES, RUTA_PEOPLE y SALIDA al inicio del script
+   source("Scripts/etl_chicago.R")   # ajustar RUTA_CRASHES, RUTA_PEOPLE y SALIDA al inicio del script
    ```
 3. (Opcional) Regenerar los catálogos RDF (Python 3 + `pandas`):
    ```bash
-   python scripts/generar_catalogos.py crashes_limpio.csv people_limpio.csv rdf
+   python Scripts/generar_catalogos.py crashes_limpio.csv people_limpio.csv "Archivo Turtle"
    ```
-4. Validar los `.ttl` con `rdflib`, Protégé o cargándolos en GraphDB.
 
-### Reglas del ETL
+### Reglas del ETL (1B)
 - Solo las columnas del modelo: 7 de Crashes y 6 de People.
 - Sin duplicados por clave y sin nulos en esas columnas.
 - Coordenadas fuera de Chicago (lat 41.6–42.1, lon −87.95 a −87.5) o en 0 se tratan como nulas.
@@ -97,15 +98,12 @@ Un accidente *involucra* (1,N) personas, ocurre en (1,1) zona policial y tiene (
 | GeoSPARQL | `geo:` | `http://www.opengis.net/ont/geosparql#` | `Feature`, `Geometry`, `hasGeometry`, `asWKT`, `wktLiteral` |
 | DBpedia Ontology | `dbo:` | `http://dbpedia.org/ontology/` | `Event` |
 
-La justificación de cada término, la tabla de correspondencia y el análisis de calidad están en el informe técnico (PDF) entregado en el EVA.
-
 ## 6. Enlaces directos (para el informe)
 
-- Datos procesados: https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/tree/main/datos/procesados
-- Diagrama MER: https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/blob/main/modelos/mer_chicago.png
-- Diagrama RDF: https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/blob/main/rdf/esquema_rdf.png
-- Esquema Turtle: https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/blob/main/rdf/esquema_vialchicago.ttl
-- Script ETL: https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/blob/main/scripts/etl_chicago.R
+- Datos obtenidos: https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/tree/main/Archivos%20de%20datos%20obtenidos
+- Diagramas MER y RDF: https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/tree/main/Modelos
+- Archivo Turtle del esquema: https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/tree/main/Archivo%20Turtle
+- Scripts: https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/tree/main/Scripts
 
 ## 7. Estado
 

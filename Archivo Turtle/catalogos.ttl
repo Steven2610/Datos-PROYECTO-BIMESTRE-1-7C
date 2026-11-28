@@ -1,4 +1,4 @@
-# Valores de catálogo generados desde los datos limpios (scripts/generar_catalogos.py)
+# Valores de catálogo generados desde los datos limpios (Scripts/generar_catalogos.py)
 @prefix vial:   <http://example.org/vialchicago#> .
 @prefix rec:    <http://example.org/vialchicago/recurso/> .
 @prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .

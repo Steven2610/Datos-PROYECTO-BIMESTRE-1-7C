@@ -1,10 +1,10 @@
 """
-Genera rdf/catalogos.ttl (valores SKOS de los catálogos) y
-rdf/ejemplo_instancias.ttl (1 accidente con sus personas, solo ilustrativo)
-a partir de los CSV limpios producidos por scripts/etl_chicago.R.
+Genera Archivo Turtle/catalogos.ttl (valores SKOS de los catálogos) y
+Archivo Turtle/ejemplo_instancias.ttl (1 accidente con sus personas, solo ilustrativo)
+a partir de los CSV limpios producidos por Scripts/etl_chicago.R.
 
 Uso:
-    python scripts/generar_catalogos.py <crashes_limpio.csv> <people_limpio.csv> <carpeta_rdf>
+    python Scripts/generar_catalogos.py <crashes_limpio.csv> <people_limpio.csv> "<carpeta_salida>"
 """
 import re
 import sys
@@ -38,7 +38,7 @@ def catalogos(c, p):
         ("TipoUsuario", "EsquemaTipoUsuario", "usuario", p["PERSON_TYPE"]),
         ("ClasificacionLesion", "EsquemaClasificacionLesion", "lesion", p["INJURY_CLASSIFICATION"]),
     ]
-    out = ["# Valores de catálogo generados desde los datos limpios (scripts/generar_catalogos.py)",
+    out = ["# Valores de catálogo generados desde los datos limpios (Scripts/generar_catalogos.py)",
            PREFIJOS]
     for clase, esquema, pref, serie in defs:
         out.append(f"\n# ---- vial:{clase} ----")

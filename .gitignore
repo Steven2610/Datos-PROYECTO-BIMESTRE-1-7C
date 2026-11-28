@@ -1,11 +1,11 @@
 # CSV completos descargados (demasiado grandes para GitHub)
 Traffic_Crashes_-_*.csv
-datos/originales/*.csv
-!datos/originales/*_muestra.csv
+Archivos de datos obtenidos/originales/*.csv
+!Archivos de datos obtenidos/originales/*_muestra.csv
 
 # CSV descomprimidos (se versionan los .zip)
-datos/procesados/*.csv
-!datos/procesados/calidad_etl.csv
+Archivos de datos obtenidos/procesados/*.csv
+!Archivos de datos obtenidos/procesados/calidad_etl.csv
 
 # R / Python / sistema
 .Rhistory
@@ -15,3 +15,6 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
+
+# Turtle de instancias descomprimido (321 MB, se versiona el .zip)
+Archivo Turtle/instancias_vialchicago.ttl
