@@ -2,7 +2,7 @@
 ## Seguridad vial en Chicago – Grafo de conocimiento
 
 Práctica bimestral · **Explotación de datos en ecosistemas heterogéneos** · UTPL
-Entrega actual: **1C – Construcción e implementación del grafo de conocimiento** (en curso)
+Entrega actual: **1C – Construcción e implementación del grafo de conocimiento** (acumula 1A y 1B)
 
 > Integrantes: Santiago Matute, Steven Vega, Andres Cuenca
 > Docente: Ángel Eduardo Encalada
@@ -40,15 +40,20 @@ Datos-PROYECTO-BIMESTRE-1-7C/
 │   └── esquema_rdf.png                      ← diagrama del esquema RDF
 ├── Archivo Turtle/
 │   ├── esquema_vialchicago.ttl              ← ESQUEMA SEMÁNTICO (clases y propiedades)
+│   ├── instancias_vialchicago.zip           ← INSTANCIAS: instancias_vialchicago.ttl (320,73 MB, 7 666 072 tripletas)
 │   ├── catalogos.ttl                        ← valores SKOS de los catálogos (impacto, tipo de usuario, lesión)
 │   └── ejemplo_instancias.ttl               ← 1 accidente + 2 personas, solo ilustrativo (1B)
-└── Scripts/
-    ├── etl_chicago.R                        ← limpieza, filtrado y muestreo (1B)
-    └── generar_catalogos.py                 ← genera catalogos.ttl y ejemplo_instancias.ttl (1B)
+├── Scripts/
+│   ├── etl_chicago.R                        ← limpieza, filtrado y muestreo (1B)
+│   ├── generar_catalogos.py                 ← genera catalogos.ttl y ejemplo_instancias.ttl (1B)
+│   └── transformar_a_rdf.R                  ← transformación de los datos a RDF/Turtle (1C)
+└── Evidencias GraphDB/
+    ├── README.md                            ← descripción de cada captura
+    └── 01_… 19_….jpeg                       ← implementación y exploración del grafo en GraphDB
 ```
 
 > Los archivos grandes van comprimidos en `.zip` porque GitHub no acepta archivos de más de 100 MB
-> (`people_limpio.csv` pesa 105 MB y la unión 153 MB). Los CSV originales completos
+> (`people_limpio.csv` pesa 105 MB, la unión 153 MB y el Turtle de instancias 321 MB). Los CSV originales completos
 > (~700 MB y ~830 MB) están en
 > [Google Drive](https://drive.google.com/drive/folders/1FU8YSVvBafAudHL5fMt_gFuzPCuM_T7V?usp=sharing).
 
@@ -74,6 +79,13 @@ Obtención: descarga directa desde el portal (*Export → CSV*) el 12/11/2026.
    ```bash
    python Scripts/generar_catalogos.py crashes_limpio.csv people_limpio.csv "Archivo Turtle"
    ```
+4. Transformar a RDF (1C): descomprimir `crashes_people_unido.zip`, ajustar la carpeta de trabajo al inicio de
+   `Scripts/transformar_a_rdf.R` y ejecutarlo:
+   ```r
+   install.packages("data.table")
+   source("Scripts/transformar_a_rdf.R")   # genera instancias_vialchicago.ttl y resumen_transformacion.txt
+   ```
+5. Cargar en GraphDB (ver sección 6).
 
 ### Reglas del ETL (1B)
 - Solo las columnas del modelo: 7 de Crashes y 6 de People.
@@ -98,15 +110,42 @@ Un accidente *involucra* (1,N) personas, ocurre en (1,1) zona policial y tiene (
 | GeoSPARQL | `geo:` | `http://www.opengis.net/ont/geosparql#` | `Feature`, `Geometry`, `hasGeometry`, `asWKT`, `wktLiteral` |
 | DBpedia Ontology | `dbo:` | `http://dbpedia.org/ontology/` | `Event` |
 
-## 6. Enlaces directos (para el informe)
+## 6. Grafo de conocimiento (1C)
+
+**Transformación** (`Scripts/transformar_a_rdf.R`): 599 999 filas leídas, 0 con valores faltantes, 0 duplicadas y
+0 inválidas tras el ETL.
+
+| Recurso | Cantidad |
+|---|---|
+| `vial:Accidente` | 318 383 |
+| `vial:Persona` | 599 999 |
+| `geo:Geometry` | 318 383 |
+| `vial:ZonaPolicial` | 273 |
+| `vial:TipoPrimerImpacto` / `vial:TipoUsuario` / `vial:ClasificacionLesion` | 18 / 6 / 5 |
+| **Tripletas de instancias** | **7 666 072** |
+
+URIs: `http://example.org/vialchicago/{accidente|persona|zona|geometria|tipo-usuario|lesion|primer-impacto}/{id}`.
+
+**Implementación en GraphDB** (repositorio `ProyectoBimestrePrueva`):
+1. *Setup → Repositories → Create new repository* (GraphDB Repository, ruleset por defecto).
+2. Descomprimir `Archivo Turtle/instancias_vialchicago.zip`.
+3. *Import → Upload RDF files*: `instancias_vialchicago.ttl` (7 666 072 sentencias, ~5 min) y
+   `esquema_vialchicago.ttl` (100 sentencias), en el contexto por defecto.
+4. Comprobar con SPARQL: `SELECT (COUNT(*) AS ?n) FROM <http://www.ontotext.com/explicit> WHERE { ?s ?p ?o }`
+   → 7 666 172 tripletas explícitas (instancias + esquema).
+
+Las capturas de la implementación y exploración están en [`Evidencias GraphDB/`](Evidencias%20GraphDB/).
+
+## 7. Enlaces directos (para el informe)
 
 - Datos obtenidos: https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/tree/main/Archivos%20de%20datos%20obtenidos
 - Diagramas MER y RDF: https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/tree/main/Modelos
-- Archivo Turtle del esquema: https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/tree/main/Archivo%20Turtle
-- Scripts: https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/tree/main/Scripts
+- Archivos Turtle (esquema e instancias): https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/tree/main/Archivo%20Turtle
+- Scripts (ETL y transformación a RDF): https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/tree/main/Scripts
+- Evidencias GraphDB: https://github.com/Steven2610/Datos-PROYECTO-BIMESTRE-1-7C/tree/main/Evidencias%20GraphDB
 
-## 7. Estado
+## 8. Estado
 
 - [x] 1A – Definición del problema, preguntas de competencia y fuentes
 - [x] 1B – Obtención de datos, MER y esquema RDF
-- [ ] 1C – Transformación a tripletas e implementación del grafo en GraphDB
+- [x] 1C – Transformación a tripletas e implementación del grafo en GraphDB
