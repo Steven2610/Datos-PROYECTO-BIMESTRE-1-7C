@@ -1,0 +1,21 @@
+# Consulta 4. Tipos de usuario en las 5 zonas con mas accidentes (pregunta de competencia 6)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?zona ?tipo (COUNT(DISTINCT ?p) AS ?personas) WHERE {
+  { SELECT ?z (COUNT(?a1) AS ?n) WHERE {
+      ?a1 vial:ocurreEnZona ?z .
+    } GROUP BY ?z ORDER BY DESC(?n) LIMIT 5 }
+  ?a vial:ocurreEnZona ?z ;
+     vial:involucraPersona ?p .
+  ?z dcterms:identifier ?zona .
+  ?p vial:tipoUsuario/skos:prefLabel ?tipo .
+}
+GROUP BY ?zona ?tipo
+ORDER BY ?zona DESC(?personas)

@@ -1,0 +1,301 @@
+# ======================================================================
+# Consulta 1. Accidentes por anio (pregunta de competencia 1)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?anio (COUNT(DISTINCT ?a) AS ?accidentes) WHERE {
+  ?a a vial:Accidente ;
+     dcterms:date ?fecha .
+  BIND(YEAR(?fecha) AS ?anio)
+}
+GROUP BY ?anio
+ORDER BY ?anio
+
+
+# ======================================================================
+# Consulta 2. Accidentes por hora del dia (pregunta de competencia 1)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?hora (COUNT(DISTINCT ?a) AS ?accidentes) WHERE {
+  ?a a vial:Accidente ;
+     dcterms:date ?fecha .
+  BIND(HOURS(?fecha) AS ?hora)
+}
+GROUP BY ?hora
+ORDER BY ?hora
+
+
+# ======================================================================
+# Consulta 3. Tipos de usuario involucrados (pregunta de competencia 3)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?tipo (COUNT(?p) AS ?personas)
+       (ROUND(10000 * COUNT(?p) / ?total) / 100 AS ?porcentaje) WHERE {
+  ?p vial:tipoUsuario/skos:prefLabel ?tipo .
+  { SELECT (COUNT(?x) AS ?total) WHERE { ?x a vial:Persona } }
+}
+GROUP BY ?tipo ?total
+ORDER BY DESC(?personas)
+
+
+# ======================================================================
+# Consulta 4. Tipos de usuario en las 5 zonas con mas accidentes (pregunta de competencia 6)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?zona ?tipo (COUNT(DISTINCT ?p) AS ?personas) WHERE {
+  { SELECT ?z (COUNT(?a1) AS ?n) WHERE {
+      ?a1 vial:ocurreEnZona ?z .
+    } GROUP BY ?z ORDER BY DESC(?n) LIMIT 5 }
+  ?a vial:ocurreEnZona ?z ;
+     vial:involucraPersona ?p .
+  ?z dcterms:identifier ?zona .
+  ?p vial:tipoUsuario/skos:prefLabel ?tipo .
+}
+GROUP BY ?zona ?tipo
+ORDER BY ?zona DESC(?personas)
+
+
+# ======================================================================
+# Consulta 5. Primer impacto y tipo de usuario en lesiones graves (pregunta de competencia 5, parcial)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?impacto ?tipo (COUNT(DISTINCT ?p) AS ?personas) WHERE {
+  ?a vial:involucraPersona ?p ;
+     vial:tipoPrimerImpacto/skos:prefLabel ?impacto .
+  ?p vial:tipoUsuario/skos:prefLabel ?tipo ;
+     vial:clasificacionLesion/skos:prefLabel ?lesion .
+  FILTER(?lesion IN ("FATAL", "INCAPACITATING INJURY"))
+}
+GROUP BY ?impacto ?tipo
+ORDER BY DESC(?personas)
+LIMIT 15
+
+
+# ======================================================================
+# Consulta 6. Accidentes con peatones o ciclistas por zona (pregunta de competencia 8, parcial)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?zona ?tipo (COUNT(DISTINCT ?a) AS ?accidentes) WHERE {
+  VALUES ?tipo { "PEDESTRIAN" "BICYCLE" }
+  ?a vial:ocurreEnZona/dcterms:identifier ?zona ;
+     vial:involucraPersona ?p .
+  ?p vial:tipoUsuario/skos:prefLabel ?tipo .
+}
+GROUP BY ?zona ?tipo
+ORDER BY DESC(?accidentes)
+LIMIT 10
+
+
+# ======================================================================
+# Consulta 7. Valores de los catalogos (exploracion)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?esquema ?etiqueta WHERE {
+  ?c skos:inScheme ?e ;
+     skos:prefLabel ?etiqueta .
+  BIND(STRAFTER(STR(?e), "#") AS ?esquema)
+}
+ORDER BY ?esquema ?etiqueta
+
+
+# ======================================================================
+# Consulta 8. Edad por tipo de usuario (exploracion)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?tipo (COUNT(?p) AS ?personas)
+       (ROUND(AVG(?edad) * 10) / 10 AS ?edadPromedio)
+       (MIN(?edad) AS ?edadMinima) (MAX(?edad) AS ?edadMaxima) WHERE {
+  ?p vial:tipoUsuario/skos:prefLabel ?tipo ;
+     foaf:age ?edad .
+}
+GROUP BY ?tipo
+ORDER BY ?edadPromedio
+
+
+# ======================================================================
+# Consulta 9. Porcentaje de lesiones graves por tipo de usuario (exploracion)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?tipo (COUNT(?p) AS ?personas)
+       (SUM(IF(?lesion IN ("FATAL", "INCAPACITATING INJURY"), 1, 0)) AS ?graves)
+       (ROUND(10000 * SUM(IF(?lesion IN ("FATAL", "INCAPACITATING INJURY"), 1, 0))
+              / COUNT(?p)) / 100 AS ?porcentajeGraves) WHERE {
+  ?p vial:tipoUsuario/skos:prefLabel ?tipo ;
+     vial:clasificacionLesion/skos:prefLabel ?lesion .
+}
+GROUP BY ?tipo
+ORDER BY DESC(?porcentajeGraves)
+
+
+# ======================================================================
+# Consulta 10. Accidentes con mas personas involucradas (exploracion)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?a ?fecha ?calle ?zona (COUNT(?p) AS ?personas) WHERE {
+  ?a vial:involucraPersona ?p ;
+     dcterms:date ?fecha ;
+     vial:nombreCalle ?calle ;
+     vial:ocurreEnZona/dcterms:identifier ?zona .
+}
+GROUP BY ?a ?fecha ?calle ?zona
+ORDER BY DESC(?personas)
+LIMIT 10
+
+
+# ======================================================================
+# Consulta 11. Calles con mas accidentes (exploracion)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?calle (COUNT(?a) AS ?accidentes) WHERE {
+  ?a a vial:Accidente ;
+     vial:nombreCalle ?calle .
+}
+GROUP BY ?calle
+ORDER BY DESC(?accidentes)
+LIMIT 10
+
+
+# ======================================================================
+# Consulta 12. Accidentes y personas fallecidas por anio (exploracion)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?anio (COUNT(DISTINCT ?a) AS ?accidentesConFallecidos)
+       (COUNT(DISTINCT ?p) AS ?personasFallecidas) WHERE {
+  ?a vial:involucraPersona ?p ;
+     dcterms:date ?fecha .
+  ?p vial:clasificacionLesion/skos:prefLabel "FATAL" .
+  BIND(YEAR(?fecha) AS ?anio)
+}
+GROUP BY ?anio
+ORDER BY ?anio
+
+
+# ======================================================================
+# Consulta 13. Peatones por grupo de edad y gravedad (exploracion)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?grupoEdad (COUNT(?p) AS ?peatones)
+       (SUM(IF(?lesion IN ("FATAL", "INCAPACITATING INJURY"), 1, 0)) AS ?lesionesGraves) WHERE {
+  ?p vial:tipoUsuario/skos:prefLabel "PEDESTRIAN" ;
+     foaf:age ?edad ;
+     vial:clasificacionLesion/skos:prefLabel ?lesion .
+  BIND(IF(?edad < 18, "Menores de 18",
+       IF(?edad < 65, "18 a 64", "65 o mas")) AS ?grupoEdad)
+}
+GROUP BY ?grupoEdad
+ORDER BY DESC(?peatones)
+
+
+# ======================================================================
+# Consulta 14. Accidentes recientes con peaton fallecido (exploracion)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT DISTINCT ?a ?fecha ?calle ?zona ?wkt WHERE {
+  ?a vial:involucraPersona ?p ;
+     dcterms:date ?fecha ;
+     vial:nombreCalle ?calle ;
+     vial:ocurreEnZona/dcterms:identifier ?zona .
+  ?p vial:tipoUsuario/skos:prefLabel "PEDESTRIAN" ;
+     vial:clasificacionLesion/skos:prefLabel "FATAL" .
+  OPTIONAL { ?a geo:hasGeometry/geo:asWKT ?wkt }
+  FILTER(?fecha >= "2026-01-01T00:00:00Z"^^xsd:dateTime)
+}
+ORDER BY DESC(?fecha)
+LIMIT 10

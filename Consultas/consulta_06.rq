@@ -1,0 +1,19 @@
+# Consulta 6. Accidentes con peatones o ciclistas por zona (pregunta de competencia 8, parcial)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?zona ?tipo (COUNT(DISTINCT ?a) AS ?accidentes) WHERE {
+  VALUES ?tipo { "PEDESTRIAN" "BICYCLE" }
+  ?a vial:ocurreEnZona/dcterms:identifier ?zona ;
+     vial:involucraPersona ?p .
+  ?p vial:tipoUsuario/skos:prefLabel ?tipo .
+}
+GROUP BY ?zona ?tipo
+ORDER BY DESC(?accidentes)
+LIMIT 10

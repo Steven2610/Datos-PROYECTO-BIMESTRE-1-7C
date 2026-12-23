@@ -1,0 +1,19 @@
+# Consulta 9. Porcentaje de lesiones graves por tipo de usuario (exploracion)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?tipo (COUNT(?p) AS ?personas)
+       (SUM(IF(?lesion IN ("FATAL", "INCAPACITATING INJURY"), 1, 0)) AS ?graves)
+       (ROUND(10000 * SUM(IF(?lesion IN ("FATAL", "INCAPACITATING INJURY"), 1, 0))
+              / COUNT(?p)) / 100 AS ?porcentajeGraves) WHERE {
+  ?p vial:tipoUsuario/skos:prefLabel ?tipo ;
+     vial:clasificacionLesion/skos:prefLabel ?lesion .
+}
+GROUP BY ?tipo
+ORDER BY DESC(?porcentajeGraves)

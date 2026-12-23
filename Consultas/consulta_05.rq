@@ -1,0 +1,20 @@
+# Consulta 5. Primer impacto y tipo de usuario en lesiones graves (pregunta de competencia 5, parcial)
+# Repositorio: ProyectoBimestrePrueva (GraphDB)
+
+PREFIX vial:    <http://example.org/vialchicago#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX foaf:    <http://xmlns.com/foaf/0.1/>
+PREFIX skos:    <http://www.w3.org/2004/02/skos/core#>
+PREFIX geo:     <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd:     <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?impacto ?tipo (COUNT(DISTINCT ?p) AS ?personas) WHERE {
+  ?a vial:involucraPersona ?p ;
+     vial:tipoPrimerImpacto/skos:prefLabel ?impacto .
+  ?p vial:tipoUsuario/skos:prefLabel ?tipo ;
+     vial:clasificacionLesion/skos:prefLabel ?lesion .
+  FILTER(?lesion IN ("FATAL", "INCAPACITATING INJURY"))
+}
+GROUP BY ?impacto ?tipo
+ORDER BY DESC(?personas)
+LIMIT 15
